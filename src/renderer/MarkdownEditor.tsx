@@ -57,6 +57,7 @@ import {
   EditorContextMenu,
   MarkdownPastePlugin,
 } from "./EditorContextMenu";
+import { ListClipboardPlugin } from "./ListClipboardPlugin";
 import { ListIndentPlugin } from "./ListIndentPlugin";
 import { MathBlockNode } from "./MathBlockNode";
 import {
@@ -370,6 +371,7 @@ export const MarkdownEditor = forwardRef<
       <ListPlugin />
       <CheckListPlugin />
       <ListIndentPlugin />
+      <ListClipboardPlugin />
       <LinkPlugin />
       <MarkdownShortcutPlugin transformers={TYPING_SHORTCUTS} />
       <MarkdownPastePlugin />

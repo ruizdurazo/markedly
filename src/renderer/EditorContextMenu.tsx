@@ -85,7 +85,9 @@ function looksLikeMarkdown(text: string): boolean {
   ) {
     return true;
   }
-  if (/(^|\n)[ \t]{0,3}(?:[-+*]|\d+[.)])[ \t]+\S/.test(text)) return true;
+  // Nested items are indented by four spaces per level, past the three
+  // columns CommonMark allows before a top-level marker.
+  if (/(^|\n)[ \t]*(?:[-+*]|\d+[.)])[ \t]+\S/.test(text)) return true;
   return /\*\*|__|~~|\+\+|`[^`\n]+`|\[[^\]\n]+\]\([^)\n]+\)/.test(text);
 }
 
