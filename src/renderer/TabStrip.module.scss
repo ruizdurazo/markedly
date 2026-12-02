@@ -35,7 +35,7 @@
   background: var(--card);
   color: var(--foreground);
   pointer-events: none;
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--foreground) 24%, transparent);
+  box-shadow: 0 4px 16px var(--backdrop);
 }
 
 .tabCloseMuted {
