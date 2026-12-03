@@ -8,13 +8,20 @@ import {
   TEXT_FORMAT_TRANSFORMERS,
   TEXT_MATCH_TRANSFORMERS,
   UNORDERED_LIST,
+  type ElementTransformer,
   type MultilineElementTransformer,
   type TextFormatTransformer,
   type Transformer,
 } from "@lexical/markdown";
 import {
+  $createHorizontalRuleNode,
+  $isHorizontalRuleNode,
+  HorizontalRuleNode,
+} from "@lexical/react/LexicalHorizontalRuleNode";
+import {
   $createTextNode,
   $isParagraphNode,
+  $isTextNode,
   type ElementNode,
   type LexicalNode,
 } from "lexical";
@@ -68,6 +75,46 @@ function displayMath(
 /** `\\[ ... \\]` and `$$ ... $$` on their own lines. Export writes the source back unchanged. */
 const DISPLAY_MATH_BRACKET = displayMath("\\[", "\\]", true);
 const DISPLAY_MATH_DOLLAR = displayMath("$$", "$$", false);
+
+/**
+ * CommonMark thematic break. Spaces may sit between the markers (`- - -`).
+ * A run of dashes with nothing between them is also a setext heading underline
+ * when it follows a paragraph, and preview renders that as a heading.
+ */
+const THEMATIC_BREAK_REGEX =
+  /^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})[ \t]*$/;
+const SETEXT_UNDERLINE_REGEX = /^ {0,3}-{3,}[ \t]*$/;
+
+function isSetextHeadingUnderline(line: string, parentNode: ElementNode): boolean {
+  if (!SETEXT_UNDERLINE_REGEX.test(line)) return false;
+  const previous = parentNode.getPreviousSibling();
+  return $isParagraphNode(previous) && previous.getTextContent().trim() !== "";
+}
+
+export const HORIZONTAL_RULE: ElementTransformer = {
+  dependencies: [HorizontalRuleNode],
+  export: (node) => ($isHorizontalRuleNode(node) ? "---" : null),
+  regExp: THEMATIC_BREAK_REGEX,
+  replace: (parentNode, children, match, isImport) => {
+    const line = match[0] ?? "";
+    // Import slices the matched text off the paragraph before replace runs.
+    // Put it back when this line is a setext underline, not a rule.
+    if (isImport && isSetextHeadingUnderline(line, parentNode)) {
+      const text = children[0];
+      if ($isTextNode(text)) text.setTextContent(line + text.getTextContent());
+      return false;
+    }
+    const rule = $createHorizontalRuleNode();
+    if (isImport || parentNode.getNextSibling() != null) {
+      parentNode.replace(rule);
+    } else {
+      parentNode.insertBefore(rule);
+    }
+    if (!isImport) rule.selectNext();
+  },
+  triggerOnEnter: true,
+  type: "element",
+};
 
 const MATH_SHIELD = /^\uE000math(\d+)\uE001$/;
 
@@ -168,6 +215,7 @@ export function $importMarkdownClipboard(markdown: string): LexicalNode[] {
 }
 
 export const MARKDOWN_TRANSFORMERS: Transformer[] = [
+  HORIZONTAL_RULE,
   HEADING,
   QUOTE,
   CHECK_LIST,

@@ -1,5 +1,6 @@
 import { CodeHighlightNode, CodeNode } from "@lexical/code";
 import { LinkNode } from "@lexical/link";
+import { HorizontalRuleNode } from "@lexical/react/LexicalHorizontalRuleNode";
 import { ListItemNode, ListNode } from "@lexical/list";
 import {
   $convertFromMarkdownString,
@@ -61,12 +62,14 @@ import { ListClipboardPlugin } from "./ListClipboardPlugin";
 import { ListIndentPlugin } from "./ListIndentPlugin";
 import { MathBlockNode } from "./MathBlockNode";
 import {
+  HORIZONTAL_RULE,
   MARKDOWN_TRANSFORMERS,
   UNDERLINE,
 } from "./markdown-transformers";
 import styles from "./MarkdownEditor.module.scss";
 
 const TYPING_SHORTCUTS: Transformer[] = [
+  HORIZONTAL_RULE,
   HEADING,
   QUOTE,
   CHECK_LIST,
@@ -93,6 +96,7 @@ const EDITOR_NODES = [
   CodeNode,
   CodeHighlightNode,
   LinkNode,
+  HorizontalRuleNode,
   MathBlockNode,
 ];
 

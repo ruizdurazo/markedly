@@ -43,6 +43,12 @@
     margin-top: 16px;
   }
 
+  // Same reason as the blocks above. A leading rule keeps the 32px margin
+  // preview gives it; the direct-child reset would pull it flush.
+  &:global(.markdown-body) > hr:first-child {
+    margin-top: 32px;
+  }
+
   // Lexical nests by wrapping the sublist in its own item. That wrapper has
   // no text. It is taken out of the numbering so it shows no marker and the
   // following item keeps the next number.

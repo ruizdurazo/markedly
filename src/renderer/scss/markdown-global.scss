@@ -130,6 +130,19 @@
     margin: 6px 0;
   }
 
+  // A loose item is a paragraph inside the <li>. That paragraph would add
+  // its block margin on top of the item margin. Edit mode keeps the text in
+  // the <li> itself, so the paragraph margin has to stay collapsed or view
+  // mode opens a larger gap between items.
+  li > p {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  li > p + p {
+    margin-top: 16px;
+  }
+
   // Preview emits a disabled native checkbox. The editor has no input and
   // paints the same box on .md-task / .md-task-checked. Keep these in lockstep:
   // Lexical's checklist toggle measures the ::before width.
